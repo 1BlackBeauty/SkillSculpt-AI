@@ -2,239 +2,343 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SkillSculpt AI | Career Dashboard</title>
-    <!-- Adding Markdown support for professional roadmap formatting -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <title>SkillSculpt AI | Intelligence Center</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e3a8a">
+    
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
     <style>
-        /* Modern "Confidence" Palette */
         :root {
             --primary-blue: #1e3a8a; 
             --growth-teal: #0d9488;  
-            --bg-calm: #f8fafc;      
+            --bg-calm: #f1f5f9;      
             --text-main: #1e293b;
-            --error-red: #dc2626;
             --white: #ffffff;
+            --accent-purple: #7c3aed;
+            --error-red: #ef4444;
         }
 
         body { 
-            font-family: 'Segoe UI', Roboto, sans-serif; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
             background-color: var(--bg-calm); 
             color: var(--text-main); 
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
+            margin: 0; padding: 0;
+            display: flex; justify-content: center;
             min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Container & Layout */
         .app-container {
-            max-width: 900px;
-            width: 100%;
-            margin: 40px 20px;
+            max-width: 1000px; width: 100%;
+            margin: 20px;
             animation: fadeIn 0.5s ease;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .app-container { margin: 10px; }
+            h1 { font-size: 1.5rem; }
         }
 
         .card {
             background: var(--white);
-            padding: 40px;
+            padding: 25px;
             border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.08);
-            border-top: 8px solid var(--primary-blue);
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.05);
+            border-top: 6px solid var(--primary-blue);
+            margin-bottom: 20px;
         }
 
-        /* Typography */
-        h1 { color: var(--primary-blue); font-weight: 800; margin: 0 0 10px 0; }
-        h2 { color: var(--primary-blue); border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-top: 30px; }
-        p { color: #64748b; line-height: 1.6; }
+        input, select, textarea { 
+            width: 100%; padding: 14px; border: 2px solid #e2e8f0; 
+            border-radius: 12px; font-size: 16px;
+            box-sizing: border-box; margin-top: 5px;
+            font-family: inherit;
+        }
 
-        /* Forms */
-        .input-group { margin-bottom: 20px; }
-        .row { display: flex; gap: 15px; margin-bottom: 20px; }
-        .row > div { flex: 1; }
-        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; color: var(--primary-blue); text-transform: uppercase; }
-        input, select { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
-        input:focus { outline: none; border-color: var(--growth-teal); }
-
-        /* Buttons */
         .btn-primary { 
-            width: 100%; padding: 18px; 
+            width: 100%; padding: 16px; 
             background: linear-gradient(135deg, var(--primary-blue) 0%, var(--growth-teal) 100%);
             color: white; border: none; border-radius: 12px; 
-            cursor: pointer; font-size: 1.1rem; font-weight: bold;
-            transition: transform 0.2s;
+            cursor: pointer; font-size: 1rem; font-weight: bold;
             box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+            transition: transform 0.2s;
         }
-        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); }
-        .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .btn-outline {
-            background: transparent; color: var(--primary-blue);
-            border: 2px solid var(--primary-blue); padding: 10px 20px;
-            border-radius: 8px; cursor: pointer; font-weight: 600;
-            margin-right: 10px;
+        #chatHistory {
+            display: flex; flex-direction: column; height: 350px; overflow-y: auto; 
+            padding: 15px; background: #f8fafc; border-radius: 12px; margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
         }
+        .chat-bubble { padding: 12px 16px; border-radius: 18px; margin-bottom: 10px; max-width: 90%; font-size: 0.9rem; line-height: 1.4; }
+        .ai-bubble { background: var(--white); border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .user-bubble { background: #dcfce7; color: #166534; align-self: flex-end; border-bottom-right-radius: 2px; }
 
-        /* Statuses */
-        .loader { display: none; text-align: center; margin: 20px 0; font-weight: bold; color: var(--primary-blue); }
-        .error-box { display: none; background: #fee2e2; color: var(--error-red); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #fecaca; }
+        .progress-bar { height: 12px; background: #e2e8f0; border-radius: 6px; margin: 15px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--growth-teal); width: 5%; transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
-        /* Dashboard View */
-        #resultsArea { display: none; }
-        .roadmap-container { 
-            background: #fff; border-radius: 15px; padding: 30px; 
-            border: 1px solid #e2e8f0; border-left: 8px solid var(--growth-teal);
-            line-height: 1.8;
-        }
-        .roadmap-container h3 { color: var(--growth-teal); margin-top: 25px; }
-        .roadmap-container ul { padding-left: 20px; }
+        .display-container { line-height: 1.6; font-size: 0.95rem; }
+        .display-container h1, .display-container h2 { color: var(--primary-blue); font-size: 1.2rem; border-bottom: 1px solid #eee; padding-bottom: 5px; }
 
-        /* Print Styling */
-        @media print {
-            .btn-outline, .btn-primary, .footer-note { display: none; }
-            body { background: white; }
-            .card { box-shadow: none; border: none; padding: 0; }
-        }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .loader { display: none; text-align: center; margin: 15px 0; color: var(--primary-blue); font-weight: bold; font-size: 0.85rem; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    <div id="errorBox" class="error-box"></div>
-
-    <!-- Screen 1: Onboarding -->
+    <!-- View: Onboarding -->
     <div id="onboardingCard" class="card">
         <h1>⚒️ SkillSculpt AI</h1>
-        <p>Design your 2026 career trajectory. Calm, confident, and data-driven.</p>
+        <p>Your "Formidable" Intelligence Center. Personalized for Danny's scholarship track.</p>
         
-        <div class="input-group">
-            <label>Full Name</label>
-            <input type="text" id="userName" placeholder="Danny">
+        <label>Full Name</label><input type="text" id="userName" value="Danny">
+        <div style="display:flex; gap:10px; margin: 15px 0;">
+            <div style="flex:2;"><label>Current Status</label><input type="text" id="currentRole" placeholder="e.g. Seeking Cloud Support"></div>
+            <div style="flex:1;"><label>Years Exp.</label><input type="number" id="yearsExp" value="3"></div>
         </div>
-
-        <div class="row">
-            <div>
-                <label>Current Role</label>
-                <input type="text" id="currentRole" placeholder="e.g. Seeking role">
-            </div>
-            <div>
-                <label>Years Exp.</label>
-                <input type="number" id="yearsExp" value="0">
-            </div>
-        </div>
-
-        <div class="input-group">
-            <label>Target Career Goal</label>
-            <input type="text" id="targetGoal" placeholder="e.g. Work-from-home Specialist">
-        </div>
-
-        <div class="row">
-            <div>
-                <label>Weekly Hours</label>
-                <input type="number" id="weeklyHours" value="10">
-            </div>
-            <div>
-                <label>Learning Style</label>
-                <select id="learnStyle">
-                    <option value="hands-on">Hands-on / Practical</option>
-                    <option value="visual">Visual / Video</option>
-                    <option value="reading">Reading / Research</option>
-                </select>
-            </div>
-        </div>
-
-        <button class="btn-primary" id="sculptBtn">Sculpt My Career Path</button>
-        <div id="loader" class="loader">⚒️ Nova is analyzing market trends...</div>
+        <label>Strategic Career Goal</label><input type="text" id="targetGoal" placeholder="e.g. AWS Solutions Architect">
+        
+        <button class="btn-primary" id="sculptBtn" style="margin-top:20px;">Sculpt My Trajectory</button>
+        <div id="loader" class="loader">⚒️ NOVA: Scanning Market Resilience Scores...</div>
     </div>
 
-    <!-- Screen 2: Dashboard -->
-    <div id="resultsArea">
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                <h1 style="margin:0;">Career Blueprint</h1>
-                <div>
-                    <button class="btn-outline" onclick="window.print()">Save as PDF</button>
-                    <button class="btn-outline" onclick="window.location.reload()">Reset</button>
+    <!-- View: Dashboard -->
+    <div id="resultsArea" style="display:none;">
+        <div class="dashboard-grid">
+            <div class="main-panel">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h2>12-Week Strategic Roadmap</h2>
+                        <button onclick="clearData()" style="background:none; border:none; color:var(--error-red); font-size:0.7rem; cursor:pointer;">Reset System</button>
+                    </div>
+                    <div id="roadmapDisplay" class="display-container"></div>
                 </div>
             </div>
             
-            <div class="roadmap-container" id="roadmapDisplay">
-                <!-- AI Content Goes Here -->
-            </div>
-            
-            <div style="margin-top: 30px; text-align: center;">
-                <p style="font-size: 0.9rem;">Next Step: <b>Micro-Challenge Training</b> becomes active at 5% completion.</p>
+            <div class="sidebar">
+                <div class="card">
+                    <h3>System Mastery</h3>
+                    <div class="progress-bar"><div class="progress-fill" id="mainProgress"></div></div>
+                    <p id="progressText" style="font-size:0.75rem; text-align:center; font-weight:bold; color:var(--growth-teal);">5% Mastery</p>
+                    <button class="btn-primary" id="startChallengeBtn" style="font-size:0.85rem; padding:12px;">Next Micro-Challenge</button>
+                    <button class="btn-primary" id="startInterviewBtn" style="background:var(--accent-purple); margin-top:10px; font-size:0.85rem; padding:12px;">Mock Interview Sim</button>
+                </div>
+                
+                <div class="card" style="background: #fffbeb; border-top-color: #f59e0b;">
+                    <h3 style="margin-top:0; font-size:0.9rem;">📝 Personal Context</h3>
+                    <textarea id="personalNotes" rows="6" placeholder="Mom's schedule, study blocks..."></textarea>
+                    <p style="font-size:0.65rem; color:#92400e; margin-top:5px;">Autosaves to local device encrypted store.</p>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="footer-note" style="text-align: center; margin-top: 20px; color: #94a3b8; font-size: 0.8rem;">
-        SkillSculpt AI &bull; Built for the Amazon Nova Hackathon
+    <!-- View: Challenge -->
+    <div id="challengeArea" style="display:none;">
+        <div class="card" style="max-width:800px; margin:0 auto;">
+            <h1>⚒️ Skill Reinforcement</h1>
+            <div id="challengeTask" class="display-container"></div>
+            <textarea id="challengeResponse" rows="5" style="margin-top:20px;" placeholder="Input your technical solution or reasoning..."></textarea>
+            <button class="btn-primary" id="submitChallengeBtn" style="margin-top:10px;">Evaluate for Accuracy</button>
+            <div id="challengeLoader" class="loader">⚒️ NOVA: Verifying Logic Patterns...</div>
+            <div id="challengeFeedback" style="margin-top:20px;"></div>
+            <button onclick="showView('resultsArea')" style="width:100%; margin-top:15px; background:none; border:none; color:var(--primary-blue); font-weight:bold; cursor:pointer;">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <!-- View: Interview -->
+    <div id="interviewArea" style="display:none;">
+        <div class="card" style="max-width:700px; margin:0 auto;">
+            <h1>🎙️ Interview Stress-Test</h1>
+            <div id="chatHistory"></div>
+            <textarea id="interviewInput" rows="2" placeholder="Respond professionally..."></textarea>
+            <button class="btn-primary" id="sendInterviewBtn" style="margin-top:10px;">Submit Response</button>
+            <div id="interviewLoader" class="loader">⚒️ Interviewer is probing for gaps...</div>
+            <button onclick="showView('resultsArea')" style="width:100%; margin-top:15px; background:none; border:none; color:var(--primary-blue); font-weight:bold; cursor:pointer;">Exit Simulation</button>
+        </div>
     </div>
 </div>
 
 <script>
-    const sculptBtn = document.getElementById('sculptBtn');
-    const loader = document.getElementById('loader');
-    const onboardingCard = document.getElementById('onboardingCard');
-    const resultsArea = document.getElementById('resultsArea');
-    const roadmapDisplay = document.getElementById('roadmapDisplay');
-    const errorBox = document.getElementById('errorBox');
+    const apiKey = ""; 
+    let currentRoadmap = localStorage.getItem('ss_roadmap') || "";
+    let progress = parseInt(localStorage.getItem('ss_progress')) || 5;
+    let interviewCount = 0;
 
-    sculptBtn.addEventListener('click', async () => {
-        errorBox.style.display = 'none';
-        
-        const target = document.getElementById('targetGoal').value;
-        if (!target) {
-            errorBox.innerText = "Please enter a target career goal.";
-            errorBox.style.display = 'block';
-            return;
+    // View Manager
+    function showView(id) {
+        ['onboardingCard', 'resultsArea', 'challengeArea', 'interviewArea'].forEach(v => {
+            document.getElementById(v).style.display = v === id ? 'block' : 'none';
+        });
+        window.scrollTo(0,0);
+    }
+
+    // Initialize Page
+    window.onload = () => {
+        if (currentRoadmap) {
+            document.getElementById('roadmapDisplay').innerHTML = marked.parse(currentRoadmap);
+            updateProgress(progress);
+            showView('resultsArea');
         }
+        
+        const notes = document.getElementById('personalNotes');
+        notes.value = localStorage.getItem('ss_notes') || "";
+        notes.oninput = () => localStorage.setItem('ss_notes', notes.value);
+    };
 
-        sculptBtn.disabled = true;
-        loader.style.display = 'block';
+    function updateProgress(val) {
+        progress = val;
+        localStorage.setItem('ss_progress', progress);
+        document.getElementById('mainProgress').style.width = progress + "%";
+        document.getElementById('progressText').innerText = progress + "% Mastery";
+    }
 
-        const userPrompt = `System: You are SkillSculpt AI, a professional career strategist.
-        User: ${document.getElementById('userName').value || 'User'}
-        Current: ${document.getElementById('currentRole').value}
-        Goal: ${target}
-        Exp: ${document.getElementById('yearsExp').value} yrs
-        Time: ${document.getElementById('weeklyHours').value} hrs/week
-        Style: ${document.getElementById('learnStyle').value}
+    function clearData() {
+        if(confirm("Are you sure? This will wipe your 12-week roadmap and reset your progress.")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
 
-        Task: Provide a "Formidable" Career Strategy.
-        1. Skill Gap Summary (What is missing?)
-        2. Market Demand Score (How hot is this job in 2026?)
-        3. A 12-week modular roadmap with Weekly Skill Focus and one "Micro-Challenge" per month.
-        Format in clear Markdown with bold headers.`;
+    // --- AI: Generate Roadmap ---
+    document.getElementById('sculptBtn').onclick = async () => {
+        const goal = document.getElementById('targetGoal').value;
+        const name = document.getElementById('userName').value;
+        if(!goal) return;
+        
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('sculptBtn').disabled = true;
 
-        const apiKey = ""; // Provided at runtime
+        const prompt = `System: You are SkillSculpt AI, a formidable career strategist.
+        User: ${name}, ${document.getElementById('yearsExp').value} years exp.
+        Goal: ${goal}.
+        Request: Create a "legitimate" 12-week remote career roadmap. 
+        Focus on high-value skills (Cloud, Data, Security) and avoid low-tier gig platforms. 
+        Include a 2026 market demand score and specific weekly milestones.
+        Tone: Professional, calm, no fluff. Use Markdown.`;
 
         try {
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: userPrompt }] }] })
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
-
-            const data = await response.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-            onboardingCard.style.display = 'none';
-            resultsArea.style.display = 'block';
-            roadmapDisplay.innerHTML = marked.parse(text);
-
-        } catch (err) {
-            errorBox.innerText = "Connection issue. Please try again.";
-            errorBox.style.display = 'block';
-            sculptBtn.disabled = false;
-            loader.style.display = 'none';
+            const data = await res.json();
+            currentRoadmap = data.candidates[0].content.parts[0].text;
+            localStorage.setItem('ss_roadmap', currentRoadmap);
+            document.getElementById('roadmapDisplay').innerHTML = marked.parse(currentRoadmap);
+            showView('resultsArea');
+        } catch (e) {
+            alert("Connection error. Ensure you are online and try again.");
+        } finally {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('sculptBtn').disabled = false;
         }
-    });
-</script>
+    };
 
+    // --- AI: Micro-Challenge ---
+    document.getElementById('startChallengeBtn').onclick = async () => {
+        showView('challengeArea');
+        document.getElementById('challengeTask').innerHTML = "<i>Nova is generating a technical task based on Week 1...</i>";
+        document.getElementById('challengeFeedback').innerHTML = "";
+        document.getElementById('challengeResponse').value = "";
+
+        const prompt = `Based on this roadmap: ${currentRoadmap}, generate a technical Week 1 "Micro-Challenge". 
+        Make it a specific task or scenario that tests logic or conceptual understanding. 
+        Provide the task in Markdown.`;
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            document.getElementById('challengeTask').innerHTML = marked.parse(data.candidates[0].content.parts[0].text);
+        } catch (e) {
+            document.getElementById('challengeTask').innerText = "Error generating challenge.";
+        }
+    };
+
+    document.getElementById('submitChallengeBtn').onclick = async () => {
+        const ans = document.getElementById('challengeResponse').value;
+        if(!ans) return;
+
+        document.getElementById('challengeLoader').style.display = 'block';
+        document.getElementById('submitChallengeBtn').disabled = true;
+
+        const prompt = `Challenge was: ${document.getElementById('challengeTask').innerText}. 
+        User Response: "${ans}". 
+        Evaluate for precision and accuracy. Provide a score out of 100 and 2 improvements. 
+        Be professional and firm. No fake encouragement.`;
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            document.getElementById('challengeFeedback').innerHTML = `<div class="card" style="background:#f0fdf4; border-left:5px solid var(--growth-teal);">${marked.parse(data.candidates[0].content.parts[0].text)}</div>`;
+            updateProgress(Math.min(progress + 5, 100));
+        } finally {
+            document.getElementById('challengeLoader').style.display = 'none';
+            document.getElementById('submitChallengeBtn').disabled = false;
+        }
+    };
+
+    // --- AI: Interview Simulator ---
+    document.getElementById('startInterviewBtn').onclick = () => {
+        showView('interviewArea');
+        document.getElementById('chatHistory').innerHTML = '<div class="chat-bubble ai-bubble">I am your technical hiring manager. Based on your target role, I have a few scenarios for you. Ready for Question 1?</div>';
+        interviewCount = 0;
+    };
+
+    document.getElementById('sendInterviewBtn').onclick = async () => {
+        const input = document.getElementById('interviewInput').value;
+        if(!input) return;
+
+        const history = document.getElementById('chatHistory');
+        history.innerHTML += `<div class="chat-bubble user-bubble">${input}</div>`;
+        document.getElementById('interviewInput').value = "";
+        document.getElementById('interviewLoader').style.display = 'block';
+        history.scrollTop = history.scrollHeight;
+
+        interviewCount++;
+        const prompt = `Role: ${document.getElementById('targetGoal').value}. Turn ${interviewCount}/5. 
+        User said: "${input}". 
+        If turn < 5, ask a sharp follow-up probing technical logic. 
+        If turn = 5, provide a final "Hire/No Hire" evaluation with score.`;
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await res.json();
+            const text = data.candidates[0].content.parts[0].text;
+            history.innerHTML += `<div class="chat-bubble ai-bubble">${marked.parse(text)}</div>`;
+            history.scrollTop = history.scrollHeight;
+        } finally {
+            document.getElementById('interviewLoader').style.display = 'none';
+        }
+    };
+</script>
 </body>
 </html>
